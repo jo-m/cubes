@@ -64,6 +64,7 @@ func main() {
 	}
 	defer f.Close()
 
-	RenderSVG(f, screenFaces, width, height)
+	stroke := StrokeStyle{Color: Color{0, 0, 0}, Width: 0.5}
+	RenderSVG(f, screenFaces, width, height, stroke)
 	log.Println("wrote output.svg")
 }

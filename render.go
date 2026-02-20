@@ -31,7 +31,13 @@ func ProjectToScreen(faces []Face, vpMatrix Mat4, width, height int) []Face {
 // RenderSVG writes an SVG document with the given faces.
 // It performs back-face culling (skipping faces with screen-space normal Z <= 0)
 // and depth sorts remaining faces using the painter's algorithm.
-func RenderSVG(w io.Writer, faces []Face, width, height int) {
+// StrokeStyle controls the outline drawn around each polygon.
+type StrokeStyle struct {
+	Color Color
+	Width float64
+}
+
+func RenderSVG(w io.Writer, faces []Face, width, height int, stroke StrokeStyle) {
 	// Back-face cull: in screen space, after Y flip, front-facing polygons
 	// have normals with Z < 0 (into the screen), but we defined our winding
 	// so that after the Y flip the visible faces have cross product Z > 0.
@@ -59,8 +65,8 @@ func RenderSVG(w io.Writer, faces []Face, width, height int) {
 		for _, v := range f.Poly {
 			points = append(points, fmt.Sprintf("%.2f,%.2f", v.X, v.Y))
 		}
-		fmt.Fprintf(w, `  <polygon points="%s" fill="%s" stroke="%s" stroke-width="0.5"/>`+"\n",
-			strings.Join(points, " "), f.Color.Hex(), f.Color.Hex())
+		fmt.Fprintf(w, `  <polygon points="%s" fill="%s" stroke="%s" stroke-width="%.1f"/>`+"\n",
+			strings.Join(points, " "), f.Color.Hex(), stroke.Color.Hex(), stroke.Width)
 	}
 	fmt.Fprintln(w, `</svg>`)
 }

@@ -23,8 +23,8 @@ func TestProjectToScreenCenter(t *testing.T) {
 func TestProjectToScreenCorners(t *testing.T) {
 	vp := Identity()
 	faces := []Face{
-		{Poly: Poly{{-1, 1, 0}}, Color: Color{}},  // NDC top-left -> screen (0,0)
-		{Poly: Poly{{1, -1, 0}}, Color: Color{}},   // NDC bottom-right -> screen (800,600)
+		{Poly: Poly{{-1, 1, 0}}, Color: Color{}}, // NDC top-left -> screen (0,0)
+		{Poly: Poly{{1, -1, 0}}, Color: Color{}}, // NDC bottom-right -> screen (800,600)
 	}
 	out := ProjectToScreen(faces, vp, 800, 600)
 	tl := out[0].Poly[0]
@@ -51,7 +51,7 @@ func TestRenderSVGOutput(t *testing.T) {
 		},
 	}
 	var buf bytes.Buffer
-	RenderSVG(&buf, faces, 100, 100)
+	RenderSVG(&buf, faces, 100, 100, StrokeStyle{Color: Color{0, 0, 0}, Width: 1.0})
 	svg := buf.String()
 	if !strings.Contains(svg, "<svg") {
 		t.Error("missing <svg> element")
@@ -78,7 +78,7 @@ func TestRenderSVGBackFaceCull(t *testing.T) {
 		},
 	}
 	var buf bytes.Buffer
-	RenderSVG(&buf, faces, 100, 100)
+	RenderSVG(&buf, faces, 100, 100, StrokeStyle{Color: Color{0, 0, 0}, Width: 1.0})
 	if strings.Contains(buf.String(), "<polygon") {
 		t.Error("back-facing polygon should be culled")
 	}
