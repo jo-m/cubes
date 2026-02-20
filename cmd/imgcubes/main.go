@@ -55,6 +55,14 @@ func resizeNearest(img image.Image, maxPx int) image.Image {
 	return dst
 }
 
+// stretch maps v from [lo, hi] to [0, 1].
+func stretch(v, lo, hi float64) float64 {
+	if hi <= lo {
+		return 0.5
+	}
+	return (v - lo) / (hi - lo)
+}
+
 func main() {
 	outPath := flag.String("o", "output.svg", "output SVG path")
 	maxPx := flag.Int("max", 32, "max pixels on longer side")
@@ -89,17 +97,43 @@ func main() {
 	// Camera direction (camera looks along -Z, cubes face +Z toward camera).
 	cameraDir := cubes.Vec3{X: 0, Y: 0, Z: 1}
 
-	var allFaces cubes.Mesh
+	// Pass 1: extract pixel colors and compute per-channel min/max for auto-contrast.
+	n := cols * rows
+	pixR := make([]float64, n)
+	pixG := make([]float64, n)
+	pixB := make([]float64, n)
+	rMin, gMin, bMin := 1.0, 1.0, 1.0
+	rMax, gMax, bMax := 0.0, 0.0, 0.0
 	for row := range rows {
 		for col := range cols {
 			r, g, bb, _ := img.At(b.Min.X+col, b.Min.Y+row).RGBA()
-			c := cubes.Color{
-				R: uint8(r >> 8),
-				G: uint8(g >> 8),
-				B: uint8(bb >> 8),
-			}
+			i := row*cols + col
+			pixR[i] = float64(r) / 65535
+			pixG[i] = float64(g) / 65535
+			pixB[i] = float64(bb) / 65535
+			rMin = min(rMin, pixR[i])
+			gMin = min(gMin, pixG[i])
+			bMin = min(bMin, pixB[i])
+			rMax = max(rMax, pixR[i])
+			gMax = max(gMax, pixG[i])
+			bMax = max(bMax, pixB[i])
+		}
+	}
 
-			rotation := cubes.CubeRotationForColor(c, cameraDir)
+	// Pass 2: build cubes with auto-contrast + gamut normalization.
+	var allFaces cubes.Mesh
+	for row := range rows {
+		for col := range cols {
+			i := row*cols + col
+			// Stretch each channel to [0,1] (auto-contrast).
+			fr := stretch(pixR[i], rMin, rMax)
+			fg := stretch(pixG[i], gMin, gMax)
+			fb := stretch(pixB[i], bMin, bMax)
+
+			// Contract into the cube's achievable gamut [1/3, 2/3].
+			nr, ng, nb := cubes.NormalizeToGamut(fr, fg, fb)
+			v := cubes.ViewDirForColor(nr, ng, nb)
+			rotation := cubes.RotationFromViewDir(v, cameraDir)
 			// Flip Y: image row 0 is top, but world Y+ is up.
 			x := float64(col) * spacing
 			y := float64(rows-1-row) * spacing

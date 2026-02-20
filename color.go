@@ -265,6 +265,19 @@ func orthogonalTo(v Vec3) Vec3 {
 	return v.Cross(Vec3{0, 1, 0}).Normalize()
 }
 
+// NormalizeToGamut contracts an RGB color (each channel 0–1) into the
+// cube's achievable gamut by mapping each channel from [0,1] to [1/3, 2/3].
+// This guarantees the sum r+g+b ∈ [1, 2], placing the color in the gamut
+// interior where cubes show a mix of faces rather than a single extreme.
+//
+// For best results, apply per-channel histogram stretching (auto-contrast)
+// before calling this, so that relative hue differences are maximized.
+func NormalizeToGamut(r, g, b float64) (float64, float64, float64) {
+	const lo, hi = 1.0 / 3, 2.0 / 3
+	span := hi - lo
+	return lo + r*span, lo + g*span, lo + b*span
+}
+
 // CubeRotationForColor returns a rotation matrix that makes a cube display
 // the closest achievable approximation to the given RGB color (0–255),
 // assuming the camera looks from cameraDir toward the cube.

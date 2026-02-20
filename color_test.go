@@ -161,6 +161,44 @@ func TestRotationFromViewDir(t *testing.T) {
 	}
 }
 
+func TestNormalizeToGamut(t *testing.T) {
+	tests := []struct {
+		name                string
+		r, g, b             float64
+		wantR, wantG, wantB float64
+	}{
+		// Each channel maps: new = 1/3 + old/3
+		{"black", 0, 0, 0, 1.0 / 3, 1.0 / 3, 1.0 / 3},
+		{"white", 1, 1, 1, 2.0 / 3, 2.0 / 3, 2.0 / 3},
+		{"red", 1, 0, 0, 2.0 / 3, 1.0 / 3, 1.0 / 3},
+		{"mid gray", 0.5, 0.5, 0.5, 0.5, 0.5, 0.5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			nr, ng, nb := NormalizeToGamut(tt.r, tt.g, tt.b)
+			if !approxEq(nr, tt.wantR, 1e-9) || !approxEq(ng, tt.wantG, 1e-9) || !approxEq(nb, tt.wantB, 1e-9) {
+				t.Errorf("got (%.4f, %.4f, %.4f), want (%.4f, %.4f, %.4f)",
+					nr, ng, nb, tt.wantR, tt.wantG, tt.wantB)
+			}
+			// Sum must be in gamut [1, 2].
+			sum := nr + ng + nb
+			if sum < 1.0-1e-9 || sum > 2.0+1e-9 {
+				t.Errorf("sum %.4f outside gamut [1, 2]", sum)
+			}
+		})
+	}
+}
+
+func TestNormalizeToGamut_PreservesHue(t *testing.T) {
+	// For a non-extreme color, the relative channel ordering should be preserved.
+	r, g, b := 0.6, 0.3, 0.1
+	nr, ng, nb := NormalizeToGamut(r, g, b)
+	if !(nr > ng && ng > nb) {
+		t.Errorf("hue order not preserved: (%.4f, %.4f, %.4f) → (%.4f, %.4f, %.4f)",
+			r, g, b, nr, ng, nb)
+	}
+}
+
 func TestCubeRotationForColor_Roundtrip(t *testing.T) {
 	cameraDir := Vec3{0, 0, 1}
 
