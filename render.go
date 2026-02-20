@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"sort"
 	"strings"
 )
 
@@ -52,8 +53,13 @@ func RenderSVG(w io.Writer, faces []Face, width, height int, stroke StrokeStyle)
 		}
 	}
 
-	// Newell's algorithm: correct depth sort handling overlapping polygons.
-	visible = newellSort(visible)
+	// Painter's algorithm: sort by average Z descending (far to near).
+	// In NDC/screen Z, larger Z = farther.
+	sort.Slice(visible, func(i, j int) bool {
+		return visible[i].Poly.CenterZ() > visible[j].Poly.CenterZ()
+	})
+	// // Newell's algorithm: correct depth sort handling overlapping polygons.
+	// visible = newellSort(visible)
 
 	fmt.Fprintf(w, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">`+"\n", width, height)
 	for _, f := range visible {
