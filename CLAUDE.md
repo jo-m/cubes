@@ -6,10 +6,14 @@ Visual art project: render 3d shapes to SVG using orthographic (parallel) projec
 
 ```sh
 go test ./...   # run all tests
-go run ./        # produce output.svg
+go run ./       # produce output.svg
 ```
 
-Always run `gofmt -w` on all edited `.go` files after making changes.
+## Code Conventions
+
+- Write testable code, add tests where it makes sense
+- Split code into files to a reasonable extend.
+- Always run `gofmt -w` on all edited `.go` files after making changes.
 
 ## Coordinate Conventions
 

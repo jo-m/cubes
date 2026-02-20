@@ -11,7 +11,7 @@ func main() {
 	const (
 		cols    = 10
 		rows    = 10
-		spacing = 1.5
+		spacing = 1.2
 		width   = 1024
 		height  = 1024
 	)
@@ -64,7 +64,7 @@ func main() {
 	}
 	defer f.Close()
 
-	stroke := StrokeStyle{Color: Color{0, 0, 0}, Width: 0.5}
+	stroke := StrokeStyle{Color: Color{0, 0, 0}, Width: 0.}
 	RenderSVG(f, screenFaces, width, height, stroke)
 	log.Println("wrote output.svg")
 }
