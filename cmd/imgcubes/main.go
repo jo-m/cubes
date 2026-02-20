@@ -130,6 +130,18 @@ func main() {
 			fg := stretch(pixG[i], gMin, gMax)
 			fb := stretch(pixB[i], bMin, bMax)
 
+			// Equalize brightness: scale so channel sum = 1.5 (gamut center).
+			// This removes the dark/bright bias and lets hue drive orientation.
+			s := fr + fg + fb
+			if s > 1e-6 {
+				factor := 1.5 / s
+				fr = min(fr*factor, 1)
+				fg = min(fg*factor, 1)
+				fb = min(fb*factor, 1)
+			} else {
+				fr, fg, fb = 0.5, 0.5, 0.5
+			}
+
 			// Contract into the cube's achievable gamut [1/3, 2/3].
 			nr, ng, nb := cubes.NormalizeToGamut(fr, fg, fb)
 			v := cubes.ViewDirForColor(nr, ng, nb)
