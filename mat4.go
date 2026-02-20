@@ -37,11 +37,11 @@ func (a Mat4) MulMat(b Mat4) Mat4 {
 
 // MulVec3 multiplies the matrix by a Vec3, treating it as a point (w=1).
 // Returns the resulting Vec3 (ignoring w).
-func (m Mat4) MulVec3(v Vec3) Vec3 {
+func (a Mat4) MulVec3(v Vec3) Vec3 {
 	return Vec3{
-		X: m[0]*v.X + m[4]*v.Y + m[8]*v.Z + m[12],
-		Y: m[1]*v.X + m[5]*v.Y + m[9]*v.Z + m[13],
-		Z: m[2]*v.X + m[6]*v.Y + m[10]*v.Z + m[14],
+		X: a[0]*v.X + a[4]*v.Y + a[8]*v.Z + a[12],
+		Y: a[1]*v.X + a[5]*v.Y + a[9]*v.Z + a[13],
+		Z: a[2]*v.X + a[6]*v.Y + a[10]*v.Z + a[14],
 	}
 }
 

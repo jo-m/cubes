@@ -57,7 +57,9 @@ func TestMulMatAssociativity(t *testing.T) {
 	a := RotationX(0.3)
 	b := Translation(Vec3{1, 2, 3})
 	c := RotationY(0.7)
+	//lint:ignore ST1003
 	ab_c := a.MulMat(b).MulMat(c)
+	//lint:ignore ST1003
 	a_bc := a.MulMat(b.MulMat(c))
 	assertMat4Near(t, ab_c, a_bc)
 }

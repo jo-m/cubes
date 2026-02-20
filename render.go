@@ -27,15 +27,15 @@ func ProjectToScreen(faces []Face, vpMatrix Mat4, width, height int) []Face {
 	return out
 }
 
-// RenderSVG writes an SVG document with the given faces.
-// It performs back-face culling (skipping faces with screen-space normal Z <= 0)
-// and depth sorts remaining faces using the painter's algorithm.
-// StrokeStyle controls the outline drawn around each polygon.
 type StrokeStyle struct {
 	Color Color
 	Width float64
 }
 
+// RenderSVG writes an SVG document with the given faces.
+// It performs back-face culling (skipping faces with screen-space normal Z <= 0)
+// and depth sorts remaining faces using the painter's algorithm.
+// StrokeStyle controls the outline drawn around each polygon.
 func RenderSVG(w io.Writer, faces []Face, width, height int, stroke StrokeStyle) {
 	// Back-face cull: in screen space, after Y flip, front-facing polygons
 	// have normals with Z < 0 (into the screen), but we defined our winding
