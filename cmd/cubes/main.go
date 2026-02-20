@@ -4,6 +4,8 @@ import (
 	"log"
 	"math"
 	"os"
+
+	"jo-m.ch/go/cubes"
 )
 
 func hsvToRGB(h, s, v float64) (r, g, b float64) {
@@ -41,14 +43,14 @@ func main() {
 	)
 
 	// Camera direction (camera looks along -Z, so cubes face +Z toward camera).
-	cameraDir := Vec3{0, 0, 1}
+	cameraDir := cubes.Vec3{X: 0, Y: 0, Z: 1}
 
 	// Center of the grid.
 	centerX := float64(cols-1) / 2
 	centerY := float64(rows-1) / 2
 	maxR := math.Min(centerX, centerY)
 
-	var allFaces Mesh
+	var allFaces cubes.Mesh
 	for row := range rows {
 		for col := range cols {
 			dx := float64(col) - centerX
@@ -65,17 +67,17 @@ func main() {
 			sat := math.Min(dist/maxR, 1)
 			r, g, b := hsvToRGB(hue, sat, 1)
 
-			c := Color{
+			c := cubes.Color{
 				R: uint8(math.Round(r * 255)),
 				G: uint8(math.Round(g * 255)),
 				B: uint8(math.Round(b * 255)),
 			}
 
-			rotation := CubeRotationForColor(c, cameraDir)
+			rotation := cubes.CubeRotationForColor(c, cameraDir)
 			x := float64(col) * spacing
 			y := float64(row) * spacing
-			model := Translation(Vec3{x, y, 0}).MulMat(rotation)
-			allFaces = append(allFaces, NewCube().Transform(model)...)
+			model := cubes.Translation(cubes.Vec3{X: x, Y: y, Z: 0}).MulMat(rotation)
+			allFaces = append(allFaces, cubes.NewCube().Transform(model)...)
 		}
 	}
 
@@ -83,10 +85,10 @@ func main() {
 	cx := float64(cols-1) * spacing / 2
 	cy := float64(rows-1) * spacing / 2
 	halfExtent := float64(cols) * spacing / 2
-	cam := Camera{
-		Position: Vec3{cx, cy, 50},
-		Target:   Vec3{cx, cy, 0},
-		Up:       Vec3{0, 1, 0},
+	cam := cubes.Camera{
+		Position: cubes.Vec3{X: cx, Y: cy, Z: 50},
+		Target:   cubes.Vec3{X: cx, Y: cy, Z: 0},
+		Up:       cubes.Vec3{X: 0, Y: 1, Z: 0},
 		Left:     -halfExtent,
 		Right:    halfExtent,
 		Bottom:   -halfExtent,
@@ -97,7 +99,7 @@ func main() {
 
 	// Project to screen.
 	vp := cam.ViewProjection()
-	screenFaces := ProjectToScreen(allFaces, vp, width, height)
+	screenFaces := cubes.ProjectToScreen(allFaces, vp, width, height)
 
 	// Render to SVG.
 	f, err := os.Create("output.svg")
@@ -106,7 +108,7 @@ func main() {
 	}
 	defer f.Close()
 
-	stroke := StrokeStyle{Color: Color{0, 0, 0}, Width: 0.3}
-	RenderSVG(f, screenFaces, width, height, stroke)
+	stroke := cubes.StrokeStyle{Color: cubes.Color{R: 0, G: 0, B: 0}, Width: 0.3}
+	cubes.RenderSVG(f, screenFaces, width, height, stroke)
 	log.Println("wrote output.svg")
 }

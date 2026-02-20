@@ -5,8 +5,9 @@ Visual art project: render 3d shapes to SVG using orthographic (parallel) projec
 ## Build & Test
 
 ```sh
-go test ./...   # run all tests
-go run ./       # produce output.svg
+go test ./...                       # run all tests
+go run ./cmd/cubes                  # produce output.svg (HSV color wheel)
+go run ./cmd/imgcubes photo.jpg     # produce output.svg from image
 ```
 
 ## Code Conventions
@@ -33,7 +34,9 @@ go run ./       # produce output.svg
 6. Depth sort (painter's algorithm, far-to-near by average Z)
 7. SVG output (`<polygon>` elements)
 
-## File Layout
+## Project Structure
+
+The root package (`package cubes`) is a library. Executables live under `cmd/`.
 
 | File | Purpose |
 |------|---------|
@@ -43,7 +46,10 @@ go run ./       # produce output.svg
 | `mesh.go` | `Color`, `Face`, `Mesh`, `NewCube()` with RGBCMY face colors |
 | `camera.go` | `Camera` — position, target, orthographic bounds |
 | `render.go` | `ProjectToScreen`, `RenderSVG` — projection and SVG output |
-| `main.go` | Scene setup and entry point |
+| `color.go` | `CubeRotationForColor`, `ViewDirForColor` — color-to-rotation mapping |
+| `newell.go` | Newell's depth sort algorithm |
+| `cmd/cubes/main.go` | HSV color wheel demo |
+| `cmd/imgcubes/main.go` | Image-to-cubes renderer |
 
 ## Cube Face Colors
 

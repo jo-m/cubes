@@ -1,4 +1,4 @@
-package main
+package cubes
 
 import "math"
 

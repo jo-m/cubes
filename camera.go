@@ -1,4 +1,4 @@
-package main
+package cubes
 
 // Camera defines a viewpoint with orthographic projection.
 type Camera struct {
