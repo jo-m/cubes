@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"image"
+	"image/color"
 	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
@@ -14,13 +15,24 @@ import (
 	"jo-m.ch/go/cubes"
 )
 
-// resizeNearest downscales img so the longer side is at most maxPx.
-// Uses nearest-neighbor sampling.
-func resizeNearest(img image.Image, maxPx int) image.Image {
+// bicubicWeight returns the Catmull-Rom (a=-0.5) cubic kernel weight for distance t.
+func bicubicWeight(t float64) float64 {
+	t = math.Abs(t)
+	if t <= 1 {
+		return (1.5*t-2.5)*t*t + 1
+	}
+	if t < 2 {
+		return ((-0.5*t+2.5)*t-4)*t + 2
+	}
+	return 0
+}
+
+// resizeBicubic downscales img so the longer side is at most maxPx.
+// Uses bicubic (Catmull-Rom) interpolation.
+func resizeBicubic(img image.Image, maxPx int) image.Image {
 	b := img.Bounds()
 	srcW, srcH := b.Dx(), b.Dy()
 
-	// Determine scale factor.
 	longer := srcW
 	if srcH > longer {
 		longer = srcH
@@ -40,19 +52,68 @@ func resizeNearest(img image.Image, maxPx int) image.Image {
 
 	dst := image.NewRGBA(image.Rect(0, 0, dstW, dstH))
 	for y := range dstH {
-		srcY := b.Min.Y + int(float64(y)/scale)
-		if srcY >= b.Max.Y {
-			srcY = b.Max.Y - 1
-		}
+		// Map destination pixel center to source coordinates.
+		sy := (float64(y)+0.5)/scale - 0.5
 		for x := range dstW {
-			srcX := b.Min.X + int(float64(x)/scale)
-			if srcX >= b.Max.X {
-				srcX = b.Max.X - 1
+			sx := (float64(x)+0.5)/scale - 0.5
+
+			var rr, gg, bb, aa, ww float64
+			iy0 := int(math.Floor(sy)) - 1
+			ix0 := int(math.Floor(sx)) - 1
+			for ky := range 4 {
+				iy := iy0 + ky
+				wy := bicubicWeight(sy - float64(iy))
+				// Clamp to source bounds.
+				iy = clampInt(iy, 0, srcH-1)
+				for kx := range 4 {
+					ix := ix0 + kx
+					wx := bicubicWeight(sx - float64(ix))
+					ix = clampInt(ix, 0, srcW-1)
+
+					w := wx * wy
+					r, g, b, a := img.At(b.Min.X+ix, b.Min.Y+iy).RGBA()
+					rr += float64(r) * w
+					gg += float64(g) * w
+					bb += float64(b) * w
+					aa += float64(a) * w
+					ww += w
+				}
 			}
-			dst.Set(x, y, img.At(srcX, srcY))
+			if ww > 0 {
+				rr /= ww
+				gg /= ww
+				bb /= ww
+				aa /= ww
+			}
+			dst.SetRGBA(x, y, color.RGBA{
+				R: uint8(clampF(rr/256, 0, 255)),
+				G: uint8(clampF(gg/256, 0, 255)),
+				B: uint8(clampF(bb/256, 0, 255)),
+				A: uint8(clampF(aa/256, 0, 255)),
+			})
 		}
 	}
 	return dst
+}
+
+func clampInt(v, lo, hi int) int {
+	if v < lo {
+		return lo
+	}
+	if v > hi {
+		return hi
+	}
+	return v
+}
+
+func clampF(v, lo, hi float64) float64 {
+	if v < lo {
+		return lo
+	}
+	if v > hi {
+		return hi
+	}
+	return v
 }
 
 // stretch maps v from [lo, hi] to [0, 1].
@@ -87,7 +148,7 @@ func main() {
 	}
 
 	// Downscale.
-	img = resizeNearest(img, *maxPx)
+	img = resizeBicubic(img, *maxPx)
 	b := img.Bounds()
 	cols, rows := b.Dx(), b.Dy()
 	log.Printf("image scaled to %dx%d", cols, rows)
