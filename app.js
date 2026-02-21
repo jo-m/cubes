@@ -2,10 +2,12 @@ import { createCubeGeometry } from './cube.js';
 import { createRenderer } from './renderer.js';
 import { init as initStatic } from './static.js';
 import { init as initAnimated } from './animated.js';
+import { init as initBreathing } from './breathing.js';
 
 const visualizations = {
 	static: initStatic,
 	animated: initAnimated,
+	breathing: initBreathing,
 };
 
 const canvas = document.getElementById('canvas');

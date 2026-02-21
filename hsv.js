@@ -51,10 +51,10 @@ export function buildVP(cx, cy, halfExtent) {
 	return mat4Multiply(proj, view);
 }
 
-export function fillInstanceData(grid, hueOffset, cameraDir, out) {
+export function fillInstanceData(grid, hueOffset, cameraDir, out, value = 1) {
 	for (let i = 0; i < grid.cubes.length; i++) {
 		const { x, y, hue, sat } = grid.cubes[i];
-		const [r, g, b] = hsvToRGB(hue + hueOffset, sat, 1);
+		const [r, g, b] = hsvToRGB(hue + hueOffset, sat, value);
 		const rotation = cubeRotationForColor(r, g, b, cameraDir);
 		const translation = mat4Translation(vec3(x, y, 0));
 		const model = mat4Multiply(translation, rotation);
