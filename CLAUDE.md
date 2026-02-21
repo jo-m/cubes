@@ -1,63 +1,52 @@
 # Cubes
 
-Visual art project: render 3d shapes to SVG using orthographic (parallel) projection.
+Visual art project: render 3D shapes to WebGL2 using orthographic (parallel) projection.
 
-## Build & Test
+## Run
 
 ```sh
-go test ./...                       # run all tests
-go run ./cmd/cubes                  # produce output.svg (HSV color wheel)
-go run ./cmd/imgcubes photo.jpg     # produce output.svg from image
+cd web && python3 -m http.server 8000
+# open http://localhost:8000
 ```
 
 ## Code Conventions
 
-- Write testable code, add tests where it makes sense
-- Split code into files to a reasonable extend.
-- Always run `gofmt -w` on all edited `.go` files after making changes.
+- Pure ES modules, no frameworks or build tools
+- Serve from any static HTTP server
 
 ## Coordinate Conventions
 
 - **3D (RHS):** x right, y up, z towards viewer
-- **Screen:** origin top-left, x right, y down
-- **Mat4:** column-major `[16]float64` (OpenGL convention, `m[col*4+row]`)
+- **Mat4:** column-major `Float32Array(16)` (WebGL convention, `m[col*4+row]`)
 - **View space:** camera looks along -Z (OpenGL standard)
-- **Face winding:** CCW when viewed from outside → outward normal via `e1 × e2`
+- **Face winding:** CCW when viewed from outside → hardware back-face culling
 
 ## Rendering Pipeline
 
-1. Local → World (rotate around center, then translate)
-2. World → View (LookAt matrix)
-3. View → Clip (orthographic projection)
-4. Clip → Screen (viewport transform, Y flip)
-5. Back-face cull (screen-space normal Z < 0 = visible)
-6. Depth sort (painter's algorithm, far-to-near by average Z)
-7. SVG output (`<polygon>` elements)
+1. Local → World (rotation around center, then translation) — per-instance model matrix
+2. World → Clip (VP = ortho projection × LookAt view) — single uniform
+3. Hardware back-face cull (`GL_CULL_FACE`, `GL_BACK`, `GL_CCW`)
+4. Hardware depth test (`GL_LEQUAL`)
+5. Two-pass instanced draw: filled faces (`GL_TRIANGLES`), then black edges (`GL_LINES`)
 
 ## Project Structure
 
-The root package (`package cubes`) is a library. Executables live under `cmd/`.
-
 | File | Purpose |
 |------|---------|
-| `vec3.go` | `Vec3` — 3D vector math |
-| `mat4.go` | `Mat4` — 4x4 transforms (rotation, translation, scale, LookAt, Ortho) |
-| `poly.go` | `Poly` — coplanar polygon (normal, center Z) |
-| `mesh.go` | `Color`, `Face`, `Mesh`, `NewCube()` with RGBCMY face colors |
-| `camera.go` | `Camera` — position, target, orthographic bounds |
-| `render.go` | `ProjectToScreen`, `RenderSVG` — projection and SVG output |
-| `color.go` | `CubeRotationForColor`, `ViewDirForColor` — color-to-rotation mapping |
-| `newell.go` | Newell's depth sort algorithm |
-| `cmd/cubes/main.go` | HSV color wheel demo |
-| `cmd/imgcubes/main.go` | Image-to-cubes renderer |
+| `index.html` | Canvas (1024×1024), module script entry |
+| `main.js` | Entry point: HSV wheel layout, camera, instance data |
+| `math.js` | `Vec3` ({x,y,z} objects) + `Mat4` (Float32Array(16), column-major) |
+| `color.js` | Gamut mapping, `viewDirForColor`, `cubeRotationForColor` |
+| `cube.js` | Cube geometry: 24 vertices (4/face), 36 tri indices, 24 edge indices |
+| `renderer.js` | WebGL2 context, shaders, VAOs, instanced 2-pass draw |
 
 ## Cube Face Colors
 
 | Face | Normal | Color |
 |------|--------|-------|
-| +X | right | Red (255,0,0) |
-| -X | left | Cyan (0,255,255) |
-| +Y | up | Green (0,255,0) |
-| -Y | down | Magenta (255,0,255) |
-| +Z | front | Blue (0,0,255) |
-| -Z | back | Yellow (255,255,0) |
+| +X | right | Red (1,0,0) |
+| -X | left | Cyan (0,1,1) |
+| +Y | up | Green (0,1,0) |
+| -Y | down | Magenta (1,0,1) |
+| +Z | front | Blue (0,0,1) |
+| -Z | back | Yellow (1,1,0) |
