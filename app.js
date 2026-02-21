@@ -3,11 +3,13 @@ import { createRenderer } from './renderer.js';
 import { init as initStatic } from './static.js';
 import { init as initAnimated } from './animated.js';
 import { init as initBreathing } from './breathing.js';
+import { init as initPerlin } from './perlin.js';
 
 const visualizations = {
 	static: initStatic,
 	animated: initAnimated,
 	breathing: initBreathing,
+	perlin: initPerlin,
 };
 
 const canvas = document.getElementById('canvas');
