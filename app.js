@@ -11,6 +11,9 @@ const visualizations = {
 };
 
 const canvas = document.getElementById('canvas');
+const dpr = window.devicePixelRatio || 1;
+canvas.width = 758 * dpr;
+canvas.height = 758 * dpr;
 const geometry = createCubeGeometry();
 const renderer = createRenderer(canvas, geometry);
 
