@@ -27,3 +27,19 @@ function switchTo(name) {
 const select = document.getElementById('viz-select');
 select.addEventListener('change', () => switchTo(select.value));
 switchTo(select.value);
+
+const bgColor = document.getElementById('bg-color');
+bgColor.addEventListener('input', () => {
+	const hex = bgColor.value;
+	const r = parseInt(hex.slice(1, 3), 16) / 255;
+	const g = parseInt(hex.slice(3, 5), 16) / 255;
+	const b = parseInt(hex.slice(5, 7), 16) / 255;
+	renderer.setClearColor(r, g, b);
+});
+
+document.getElementById('snapshot').addEventListener('click', () => {
+	const a = document.createElement('a');
+	a.download = 'cubes.png';
+	a.href = canvas.toDataURL('image/png');
+	a.click();
+});

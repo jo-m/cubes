@@ -67,7 +67,7 @@ function createProgram(gl, vsSource, fsSource) {
 }
 
 export function createRenderer(canvas, geometry) {
-	const gl = canvas.getContext('webgl2');
+	const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true });
 	if (!gl) throw new Error('WebGL2 not supported');
 
 	const faceProgram = createProgram(gl, FACE_VS, FACE_FS);
@@ -138,6 +138,9 @@ export function createRenderer(canvas, geometry) {
 	const edgeVpLoc = gl.getUniformLocation(edgeProgram, 'u_vp');
 
 	return {
+		setClearColor(r, g, b) {
+			gl.clearColor(r, g, b, 1);
+		},
 		render(vpMatrix, instanceMatrices, instanceCount) {
 			gl.viewport(0, 0, canvas.width, canvas.height);
 
