@@ -1,0 +1,22 @@
+{
+  "name": "cubes",
+  "version": "1.0.0",
+  "description": "A WebGL2 visualization that renders a circular HSV color wheel made of rotated 3D cubes. Each cube has six colored faces (RGBCMY) and is rotated so the visible face mixture approximates a target color derived from its position in the wheel.",
+  "main": "animated.js",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint *.js",
+    "lint:fix": "eslint --fix *.js",
+    "format": "prettier --write *.js *.html",
+    "check": "eslint *.js && prettier --check *.js *.html"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.0.1",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.8.1"
+  }
+}

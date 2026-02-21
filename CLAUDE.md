@@ -9,6 +9,21 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
+## Lint & Format
+
+After every code change, run:
+
+```sh
+npm run check
+```
+
+This runs ESLint and Prettier. To auto-fix issues:
+
+```sh
+npm run lint:fix   # fix lint issues
+npm run format     # fix formatting
+```
+
 ## Code Conventions
 
 - Pure ES modules, no frameworks or build tools

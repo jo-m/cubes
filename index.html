@@ -1,28 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-<meta charset="utf-8">
-<title>Cubes</title>
-<style>
-body { margin: 0; background: #000; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-canvas { display: block; width: 758px; height: 758px; }
-#controls { margin-left: 12px; display: flex; flex-direction: column; gap: 8px; align-self: flex-start; margin-top: 12px; }
-#controls select, #controls button { padding: 4px 8px; font-size: 14px; }
-#controls input[type="color"] { width: 100%; height: 32px; border: none; padding: 0; cursor: pointer; }
-</style>
-</head>
-<body>
-<canvas id="canvas" width="758" height="758"></canvas>
-<div id="controls">
-	<select id="viz-select">
-		<option value="static">Static</option>
-		<option value="animated">Animated</option>
-		<option value="breathing">Breathing</option>
-		<option value="perlin">Perlin Noise</option>
-	</select>
-	<input type="color" id="bg-color" value="#ffffff">
-	<button id="snapshot">Snapshot</button>
-</div>
-<script type="module" src="app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Cubes</title>
+    <style>
+      body {
+        margin: 0;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      canvas {
+        display: block;
+        width: 758px;
+        height: 758px;
+      }
+      #controls {
+        margin-left: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-self: flex-start;
+        margin-top: 12px;
+      }
+      #controls select,
+      #controls button {
+        padding: 4px 8px;
+        font-size: 14px;
+      }
+      #controls input[type="color"] {
+        width: 100%;
+        height: 32px;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" width="758" height="758"></canvas>
+    <div id="controls">
+      <select id="viz-select">
+        <option value="static">Static</option>
+        <option value="animated">Animated</option>
+        <option value="breathing">Breathing</option>
+        <option value="perlin">Perlin Noise</option>
+      </select>
+      <input type="color" id="bg-color" value="#ffffff" />
+      <button id="snapshot">Snapshot</button>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
 </html>
