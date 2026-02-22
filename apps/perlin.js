@@ -158,20 +158,13 @@ export function init(renderer) {
     cubeVal.textContent = parseFloat(cubeSlider.value).toFixed(1);
 
     grid = buildGrid(cols, cols, spacing);
-    const halfExtent = (cols * spacing) / 2;
+    const h = (cols * spacing) / 2 + 1;
     const view = mat4LookAt(
       vec3(grid.cx, grid.cy, 50),
       vec3(grid.cx, grid.cy, 0),
       vec3(0, 1, 0),
     );
-    const proj = mat4Ortho(
-      -halfExtent,
-      halfExtent,
-      -halfExtent,
-      halfExtent,
-      0.1,
-      100,
-    );
+    const proj = mat4Ortho(-h, h, -h, h, 0.1, 100);
     vp = mat4Multiply(proj, view);
     instanceData = new Float32Array(grid.cubes.length * 16);
     count = grid.cubes.length;
