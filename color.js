@@ -50,11 +50,20 @@ function rayTriangleHit(origin, dir, v0, v1, v2) {
   return { t, u: Math.max(0, u), v: Math.max(0, v) };
 }
 
-// Map a target RGB color to a view direction by projecting radially from
-// the gamut center (0.5, 0.5, 0.5) onto the gamut surface (octahedron of
-// achievable cube colors). This is continuous everywhere — brightness only
-// affects the projection distance, not the direction, so varying HSV value
-// doesn't cause face-switching discontinuities.
+/**
+ * Map an RGB color to the view direction that makes the cube display it.
+ *
+ * Accepts any RGB values — colors are projected radially from the gamut
+ * center (0.5, 0.5, 0.5) onto the gamut octahedron, so out-of-gamut colors
+ * (sum < 1 or sum > 2) map to the same direction as their in-gamut
+ * projection. Hue is always preserved, but brightness information is lost
+ * for out-of-gamut inputs.
+ *
+ * @param {number} tr - Red (any value, typically 0–1)
+ * @param {number} tg - Green (any value, typically 0–1)
+ * @param {number} tb - Blue (any value, typically 0–1)
+ * @returns {{x,y,z}} Normalized view direction in local cube frame
+ */
 export function viewDirForColor(tr, tg, tb) {
   const dir = [tr - 0.5, tg - 0.5, tb - 0.5];
   const dirLen = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
@@ -85,8 +94,16 @@ export function viewDirForColor(tr, tg, tb) {
   return normalize(vec3(vx, vy, vz));
 }
 
-// Minimum-arc rotation from v to d using Rodrigues' formula.
-// Continuous everywhere except the single anti-parallel point (v = -d).
+/**
+ * Minimum-arc rotation from view direction v to camera direction d.
+ *
+ * Uses Rodrigues' formula. Continuous everywhere except the single
+ * anti-parallel case (v = -d), which is a measure-zero discontinuity.
+ *
+ * @param {{x,y,z}} v - Source direction (e.g. from viewDirForColor)
+ * @param {{x,y,z}} cameraDir - Camera look direction (typically (0,0,1))
+ * @returns {Float32Array} 4x4 rotation matrix (column-major)
+ */
 export function rotationFromViewDir(v, cameraDir) {
   v = normalize(v);
   const d = normalize(cameraDir);
@@ -131,6 +148,61 @@ export function rotationFromViewDir(v, cameraDir) {
   return m;
 }
 
+/**
+ * Project an arbitrary RGB color onto the cube's achievable gamut.
+ *
+ * The achievable gamut is {(r,g,b) in [0,1]^3 : 1 <= r+g+b <= 2} — the
+ * convex hull of the 6 face colors RGBCMY. Colors already in gamut are
+ * returned unchanged. Out-of-gamut colors are scaled along the ray from the
+ * gamut center (0.5, 0.5, 0.5) to the nearest gamut boundary (sum=1 or
+ * sum=2), preserving hue direction.
+ *
+ * This is the RGB-space counterpart of gamutValue() in hsv.js. Use this
+ * when you have an arbitrary RGB color; use gamutValue() when constructing
+ * colors in HSV space.
+ *
+ * @param {number} r - Red (any value, typically 0–1)
+ * @param {number} g - Green (any value, typically 0–1)
+ * @param {number} b - Blue (any value, typically 0–1)
+ * @returns {number[]} [r, g, b] within the achievable gamut
+ */
+export function projectToGamut(r, g, b) {
+  const sum = r + g + b;
+  if (sum >= 1 && sum <= 2) return [r, g, b];
+
+  const dr = r - 0.5,
+    dg = g - 0.5,
+    db = b - 0.5;
+  const dSum = dr + dg + db;
+
+  if (Math.abs(dSum) < 1e-10) return [0.5, 0.5, 0.5];
+
+  const targetSum = sum < 1 ? 1 : 2;
+  const t = (targetSum - 1.5) / dSum;
+
+  return [
+    Math.max(0, Math.min(1, 0.5 + t * dr)),
+    Math.max(0, Math.min(1, 0.5 + t * dg)),
+    Math.max(0, Math.min(1, 0.5 + t * db)),
+  ];
+}
+
+/**
+ * Compute the cube rotation that best displays a target RGB color.
+ *
+ * Accepts any RGB color. The cube's achievable gamut is
+ * {(r,g,b) : 1 <= r+g+b <= 2} — colors outside this range still produce a
+ * valid rotation (the hue is preserved), but the cube won't visually match
+ * the target brightness. For accurate display, ensure colors are within
+ * gamut first — use projectToGamut() for arbitrary RGB, or gamutValue()
+ * from hsv.js when working in HSV space.
+ *
+ * @param {number} r - Red (any value, typically 0–1)
+ * @param {number} g - Green (any value, typically 0–1)
+ * @param {number} b - Blue (any value, typically 0–1)
+ * @param {{x,y,z}} cameraDir - Camera look direction
+ * @returns {Float32Array} 4x4 rotation matrix (column-major)
+ */
 export function cubeRotationForColor(r, g, b, cameraDir) {
   const v = viewDirForColor(r, g, b);
   return rotationFromViewDir(v, cameraDir);

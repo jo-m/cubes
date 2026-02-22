@@ -6,7 +6,7 @@ import {
   mat4LookAt,
   mat4Ortho,
 } from "./math.js";
-import { cubeRotationForColor } from "./color.js";
+import { cubeRotationForColor, projectToGamut } from "./color.js";
 import { hsvToRGB } from "./hsv.js";
 
 // --- Perlin noise (classic gradient, 3D) ---
@@ -173,10 +173,10 @@ export function init(renderer) {
       const ny = row * NOISE_SCALE;
 
       const hue = fbm(nx, ny, tz, OCTAVES) * 360;
-      const sat = 0.6;
+      const sat = 0.8;
       const val = 0.8;
 
-      const [r, g, b] = hsvToRGB(hue, sat, val);
+      const [r, g, b] = projectToGamut(...hsvToRGB(hue, sat, val));
       const rotation = cubeRotationForColor(r, g, b, cameraDir);
       const translation = mat4Translation(vec3(x, y, 0));
       const model = mat4Multiply(translation, rotation);

@@ -19,8 +19,8 @@ export function init(renderer) {
   function frame(t) {
     const tSec = t / 1000;
     const hueOffset = tSec * DEGREES_PER_SEC;
-    const value = 0.5 + 0.5 * Math.sin(tSec * BRIGHTNESS_SPEED);
-    fillInstanceData(grid, hueOffset, cameraDir, instanceData, value);
+    const gamutT = 0.5 + 0.5 * Math.sin(tSec * BRIGHTNESS_SPEED);
+    fillInstanceData(grid, hueOffset, cameraDir, instanceData, gamutT);
     renderer.render(vp, instanceData, count);
     frameId = requestAnimationFrame(frame);
   }
