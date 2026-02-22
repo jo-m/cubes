@@ -15,6 +15,9 @@ export default [
         Float32Array: "readonly",
         Uint16Array: "readonly",
         WebGL2RenderingContext: "readonly",
+        URL: "readonly",
+        Image: "readonly",
+        HTMLImageElement: "readonly",
       },
     },
     rules: {
