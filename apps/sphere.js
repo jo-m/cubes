@@ -48,7 +48,7 @@ export function init(renderer) {
     cubeVal.textContent = parseFloat(cubeSlider.value).toFixed(1);
 
     cubes = [];
-    for (let i = 0; i <= rings; i++) {
+    for (let i = 1; i <= rings; i++) {
       const phi = (i / rings) * Math.PI;
       const sat = i / rings;
       const ringR = Math.sin(phi);
