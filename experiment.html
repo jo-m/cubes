@@ -1,0 +1,365 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Cubes — Color Experiment</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #000;
+        color: #ccc;
+        font-family: monospace;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding: 24px;
+        gap: 24px;
+      }
+      #controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 280px;
+        flex-shrink: 0;
+      }
+      fieldset {
+        border: 1px solid #444;
+        padding: 8px 12px;
+        margin: 0;
+      }
+      legend {
+        color: #fff;
+        font-weight: bold;
+      }
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 4px 0;
+      }
+      .slider-row label {
+        width: 16px;
+        text-align: right;
+      }
+      .slider-row input[type="range"] {
+        flex: 1;
+      }
+      .slider-row .val {
+        width: 40px;
+        text-align: right;
+        font-size: 12px;
+      }
+      #gamut-info {
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      #gamut-info .label {
+        color: #888;
+      }
+      #swatches {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .swatch-box {
+        text-align: center;
+        font-size: 11px;
+      }
+      .swatch {
+        width: 60px;
+        height: 60px;
+        border: 1px solid #444;
+      }
+      #projection-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #projection-row label {
+        cursor: pointer;
+      }
+      canvas {
+        display: block;
+        width: 400px;
+        height: 400px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="controls">
+      <fieldset>
+        <legend>RGB</legend>
+        <div class="slider-row">
+          <label>R</label>
+          <input type="range" id="r" min="0" max="255" value="255" />
+          <span class="val" id="r-val"></span>
+        </div>
+        <div class="slider-row">
+          <label>G</label>
+          <input type="range" id="g" min="0" max="255" value="0" />
+          <span class="val" id="g-val"></span>
+        </div>
+        <div class="slider-row">
+          <label>B</label>
+          <input type="range" id="b" min="0" max="255" value="0" />
+          <span class="val" id="b-val"></span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>HSV</legend>
+        <div class="slider-row">
+          <label>H</label>
+          <input type="range" id="h" min="0" max="360" value="0" />
+          <span class="val" id="h-val"></span>
+        </div>
+        <div class="slider-row">
+          <label>S</label>
+          <input type="range" id="s" min="0" max="100" value="100" />
+          <span class="val" id="s-val"></span>
+        </div>
+        <div class="slider-row">
+          <label>V</label>
+          <input type="range" id="v" min="0" max="100" value="100" />
+          <span class="val" id="v-val"></span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Gamut</legend>
+        <div id="gamut-info">
+          <div>
+            <span class="label">RGB sum:</span> <span id="rgb-sum"></span>
+          </div>
+          <div>
+            <span class="label">Status:</span> <span id="gamut-status"></span>
+          </div>
+          <div>
+            <span class="label">Achievable V:</span>
+            <span id="v-range"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Swatches</legend>
+        <div id="swatches">
+          <div class="swatch-box">
+            <div class="swatch" id="swatch-input"></div>
+            <div>Input</div>
+          </div>
+          <div class="swatch-box">
+            <div class="swatch" id="swatch-projected"></div>
+            <div>Projected</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div id="projection-row">
+        <input type="checkbox" id="use-projection" />
+        <label for="use-projection">Use gamut projection for cube</label>
+      </div>
+    </div>
+
+    <canvas id="canvas" width="400" height="400"></canvas>
+
+    <script type="module">
+      import { createCubeGeometry } from "./cube.js";
+      import { createRenderer } from "./renderer.js";
+      import { cubeRotationForColor, projectToGamut } from "./color.js";
+      import { hsvToRGB, gamutValue } from "./hsv.js";
+      import {
+        vec3,
+        mat4LookAt,
+        mat4Ortho,
+        mat4Multiply,
+        mat4Translation,
+      } from "./math.js";
+
+      // --- RGB to HSV (not in codebase) ---
+      function rgbToHSV(r, g, b) {
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        if (d > 0) {
+          if (max === r) h = ((g - b) / d + 6) % 6;
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60;
+        }
+        const s = max === 0 ? 0 : d / max;
+        return [h, s, max];
+      }
+
+      // --- DOM refs ---
+      const rSlider = document.getElementById("r");
+      const gSlider = document.getElementById("g");
+      const bSlider = document.getElementById("b");
+      const hSlider = document.getElementById("h");
+      const sSlider = document.getElementById("s");
+      const vSlider = document.getElementById("v");
+      const rVal = document.getElementById("r-val");
+      const gVal = document.getElementById("g-val");
+      const bVal = document.getElementById("b-val");
+      const hVal = document.getElementById("h-val");
+      const sVal = document.getElementById("s-val");
+      const vVal = document.getElementById("v-val");
+      const rgbSumEl = document.getElementById("rgb-sum");
+      const gamutStatusEl = document.getElementById("gamut-status");
+      const vRangeEl = document.getElementById("v-range");
+      const swatchInput = document.getElementById("swatch-input");
+      const swatchProjected = document.getElementById("swatch-projected");
+      const useProjection = document.getElementById("use-projection");
+
+      // --- Renderer setup ---
+      const canvas = document.getElementById("canvas");
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = 400 * dpr;
+      canvas.height = 400 * dpr;
+      const geometry = createCubeGeometry();
+      const renderer = createRenderer(canvas, geometry);
+      renderer.setClearColor(0, 0, 0);
+
+      // --- Grid setup ---
+      const COLS = 10;
+      const ROWS = 10;
+      const SPACING = 1.4;
+      const COUNT = COLS * ROWS;
+      const cx = ((COLS - 1) * SPACING) / 2;
+      const cy = ((ROWS - 1) * SPACING) / 2;
+      const halfExtent = (COLS * SPACING) / 2;
+      const eye = vec3(cx, cy, 50);
+      const center = vec3(cx, cy, 0);
+      const up = vec3(0, 1, 0);
+      const view = mat4LookAt(eye, center, up);
+      const proj = mat4Ortho(
+        -halfExtent,
+        halfExtent,
+        -halfExtent,
+        halfExtent,
+        0.1,
+        100,
+      );
+      const vpMatrix = mat4Multiply(proj, view);
+      const cameraDir = vec3(0, 0, 1);
+      const instanceData = new Float32Array(16 * COUNT);
+
+      // Precompute grid positions
+      const gridPositions = [];
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          gridPositions.push(vec3(col * SPACING, row * SPACING, 0));
+        }
+      }
+
+      // --- Sync logic ---
+      let updateSource = null;
+
+      function onRGBInput() {
+        if (updateSource === "hsv") return;
+        updateSource = "rgb";
+        const r = rSlider.value / 255;
+        const g = gSlider.value / 255;
+        const b = bSlider.value / 255;
+        const [h, s, v] = rgbToHSV(r, g, b);
+        hSlider.value = Math.round(h);
+        sSlider.value = Math.round(s * 100);
+        vSlider.value = Math.round(v * 100);
+        updateDisplay(r, g, b);
+        updateSource = null;
+      }
+
+      function onHSVInput() {
+        if (updateSource === "rgb") return;
+        updateSource = "hsv";
+        const h = Number(hSlider.value);
+        const s = Number(sSlider.value) / 100;
+        const v = Number(vSlider.value) / 100;
+        const [r, g, b] = hsvToRGB(h, s, v);
+        rSlider.value = Math.round(r * 255);
+        gSlider.value = Math.round(g * 255);
+        bSlider.value = Math.round(b * 255);
+        updateDisplay(r, g, b);
+        updateSource = null;
+      }
+
+      function updateDisplay(r, g, b) {
+        // Value labels
+        rVal.textContent = r.toFixed(2);
+        gVal.textContent = g.toFixed(2);
+        bVal.textContent = b.toFixed(2);
+        const h = Number(hSlider.value);
+        const s = Number(sSlider.value);
+        const v = Number(vSlider.value);
+        hVal.textContent = h + "\u00B0";
+        sVal.textContent = s + "%";
+        vVal.textContent = v + "%";
+
+        // Gamut info
+        const sum = r + g + b;
+        rgbSumEl.textContent = sum.toFixed(3);
+        const inGamut = sum >= 1 && sum <= 2;
+        gamutStatusEl.textContent = inGamut ? "In gamut" : "Out of gamut";
+        gamutStatusEl.style.color = inGamut ? "#4f4" : "#f44";
+
+        // Achievable V range
+        const hNorm = Number(hSlider.value);
+        const sNorm = Number(sSlider.value) / 100;
+        const vMin = gamutValue(hNorm, sNorm, 0);
+        const vMid = gamutValue(hNorm, sNorm, 0.5);
+        const vMax = gamutValue(hNorm, sNorm, 1);
+        vRangeEl.textContent =
+          (vMin * 100).toFixed(1) +
+          "% / " +
+          (vMid * 100).toFixed(1) +
+          "% / " +
+          (vMax * 100).toFixed(1) +
+          "%";
+
+        // Swatches
+        const to8 = (x) => Math.round(Math.max(0, Math.min(1, x)) * 255);
+        swatchInput.style.background =
+          "rgb(" + to8(r) + "," + to8(g) + "," + to8(b) + ")";
+        const [pr, pg, pb] = projectToGamut(r, g, b);
+        swatchProjected.style.background =
+          "rgb(" + to8(pr) + "," + to8(pg) + "," + to8(pb) + ")";
+
+        // Render cubes
+        const useProj = useProjection.checked;
+        const cr = useProj ? pr : r;
+        const cg = useProj ? pg : g;
+        const cb = useProj ? pb : b;
+        const rotation = cubeRotationForColor(cr, cg, cb, cameraDir);
+        for (let i = 0; i < COUNT; i++) {
+          const pos = gridPositions[i];
+          const translation = mat4Translation(pos);
+          const model = mat4Multiply(translation, rotation);
+          instanceData.set(model, i * 16);
+        }
+        renderer.render(vpMatrix, instanceData, COUNT);
+      }
+
+      // --- Event wiring ---
+      rSlider.addEventListener("input", onRGBInput);
+      gSlider.addEventListener("input", onRGBInput);
+      bSlider.addEventListener("input", onRGBInput);
+      hSlider.addEventListener("input", onHSVInput);
+      sSlider.addEventListener("input", onHSVInput);
+      vSlider.addEventListener("input", onHSVInput);
+      useProjection.addEventListener("change", () => {
+        const r = rSlider.value / 255;
+        const g = gSlider.value / 255;
+        const b = bSlider.value / 255;
+        updateDisplay(r, g, b);
+      });
+
+      // Initial render
+      onRGBInput();
+    </script>
+  </body>
+</html>
