@@ -1,7 +1,5 @@
 # Cubes
 
-Visual art project: render 3D shapes to WebGL2 using orthographic (parallel) projection.
-
 ## Run
 
 ```sh
