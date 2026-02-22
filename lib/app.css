@@ -40,3 +40,26 @@ canvas {
   padding: 0;
   cursor: pointer;
 }
+
+#controls label {
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#controls label.row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+#controls input[type="range"] {
+  width: 100%;
+}
+
+#controls .value {
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: right;
+}

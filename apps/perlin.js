@@ -121,9 +121,7 @@ function fbm(x, y, z, octaves) {
 
 // --- Grid & rendering ---
 
-const COLS = 32,
-  ROWS = 32,
-  SPACING = 1.5;
+const TOTAL_EXTENT = 48;
 const NOISE_SCALE = 0.12;
 const TIME_SPEED = 0.3;
 const OCTAVES = 4;
@@ -144,28 +142,52 @@ function buildGrid(cols, rows, spacing) {
 
 export function init(renderer) {
   const cameraDir = vec3(0, 0, 1);
-  const grid = buildGrid(COLS, ROWS, SPACING);
-  const view = mat4LookAt(
-    vec3(grid.cx, grid.cy, 50),
-    vec3(grid.cx, grid.cy, 0),
-    vec3(0, 1, 0),
-  );
-  const proj = mat4Ortho(
-    -grid.halfExtent,
-    grid.halfExtent,
-    -grid.halfExtent,
-    grid.halfExtent,
-    0.1,
-    100,
-  );
-  const vp = mat4Multiply(proj, view);
-  const instanceData = new Float32Array(grid.cubes.length * 16);
-  const count = grid.cubes.length;
+
+  const gridSlider = document.getElementById("grid-size");
+  const gridVal = document.getElementById("grid-val");
+  const cubeSlider = document.getElementById("cube-size");
+  const cubeVal = document.getElementById("cube-val");
+
+  let grid, vp, instanceData, count;
+
+  function rebuild() {
+    const cols = parseInt(gridSlider.value, 10);
+    const spacing = TOTAL_EXTENT / cols;
+
+    gridVal.textContent = cols;
+    cubeVal.textContent = parseFloat(cubeSlider.value).toFixed(1);
+
+    grid = buildGrid(cols, cols, spacing);
+    const halfExtent = (cols * spacing) / 2;
+    const view = mat4LookAt(
+      vec3(grid.cx, grid.cy, 50),
+      vec3(grid.cx, grid.cy, 0),
+      vec3(0, 1, 0),
+    );
+    const proj = mat4Ortho(
+      -halfExtent,
+      halfExtent,
+      -halfExtent,
+      halfExtent,
+      0.1,
+      100,
+    );
+    vp = mat4Multiply(proj, view);
+    instanceData = new Float32Array(grid.cubes.length * 16);
+    count = grid.cubes.length;
+  }
+
+  gridSlider.addEventListener("input", rebuild);
+  cubeSlider.addEventListener("input", () => {
+    cubeVal.textContent = parseFloat(cubeSlider.value).toFixed(1);
+  });
+  rebuild();
 
   let frameId;
   function frame(t) {
     const tSec = t / 1000;
     const tz = tSec * TIME_SPEED;
+    const cubeScale = parseFloat(cubeSlider.value);
 
     for (let i = 0; i < count; i++) {
       const { x, y, col, row } = grid.cubes[i];
@@ -178,6 +200,9 @@ export function init(renderer) {
 
       const [r, g, b] = projectToGamut(...hsvToRGB(hue, sat, val));
       const rotation = cubeRotationForColor(r, g, b, cameraDir);
+      if (cubeScale !== 1) {
+        for (let k = 0; k < 12; k++) rotation[k] *= cubeScale;
+      }
       const translation = mat4Translation(vec3(x, y, 0));
       const model = mat4Multiply(translation, rotation);
       instanceData.set(model, i * 16);

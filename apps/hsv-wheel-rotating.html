@@ -8,6 +8,21 @@
   <body>
     <canvas id="canvas"></canvas>
     <div id="controls">
+      <label>
+        Grid size: <span id="grid-val" class="value">32</span>
+        <input type="range" id="grid-size" min="4" max="64" value="32" />
+      </label>
+      <label>
+        Cube size: <span id="cube-val" class="value">1.0</span>
+        <input
+          type="range"
+          id="cube-size"
+          min="0.3"
+          max="10.0"
+          step="0.1"
+          value="1.0"
+        />
+      </label>
       <input type="color" id="bg-color" value="#ffffff" />
       <button id="snapshot">Snapshot</button>
     </div>

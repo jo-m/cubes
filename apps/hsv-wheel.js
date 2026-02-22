@@ -2,18 +2,34 @@
 import { vec3 } from "../lib/math.js";
 import { buildGrid, buildVP, fillInstanceData } from "../lib/hsv.js";
 
-const COLS = 32,
-  ROWS = 32,
-  SPACING = 1.5;
+const TOTAL_EXTENT = 48; // fixed world-space extent
 
 export function init(renderer) {
   const cameraDir = vec3(0, 0, 1);
-  const grid = buildGrid(COLS, ROWS, SPACING);
-  const vp = buildVP(grid.cx, grid.cy, grid.halfExtent);
 
-  const instanceData = new Float32Array(grid.cubes.length * 16);
-  fillInstanceData(grid, 0, cameraDir, instanceData);
-  renderer.render(vp, instanceData, grid.cubes.length);
+  const gridSlider = document.getElementById("grid-size");
+  const gridVal = document.getElementById("grid-val");
+  const cubeSlider = document.getElementById("cube-size");
+  const cubeVal = document.getElementById("cube-val");
+
+  function rebuild() {
+    const cols = parseInt(gridSlider.value, 10);
+    const cubeScale = parseFloat(cubeSlider.value);
+    const spacing = TOTAL_EXTENT / cols;
+
+    gridVal.textContent = cols;
+    cubeVal.textContent = cubeScale.toFixed(1);
+
+    const grid = buildGrid(cols, cols, spacing);
+    const vp = buildVP(grid.cx, grid.cy, grid.halfExtent);
+    const instanceData = new Float32Array(grid.cubes.length * 16);
+    fillInstanceData(grid, 0, cameraDir, instanceData, 0.5, cubeScale);
+    renderer.render(vp, instanceData, grid.cubes.length);
+  }
+
+  gridSlider.addEventListener("input", rebuild);
+  cubeSlider.addEventListener("input", rebuild);
+  rebuild();
 
   return { stop() {} };
 }

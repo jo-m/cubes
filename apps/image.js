@@ -25,11 +25,11 @@ const fileInput = document.getElementById("file-input");
 const previewThumb = document.getElementById("preview-thumb");
 const gridSlider = document.getElementById("grid-size");
 const gridVal = document.getElementById("grid-val");
+const cubeSlider = document.getElementById("cube-size");
+const cubeVal = document.getElementById("cube-val");
 const gamutCheck = document.getElementById("gamut-map");
 const brightSlider = document.getElementById("brightness");
 const brightVal = document.getElementById("bright-val");
-const spacingSlider = document.getElementById("spacing");
-const spacingVal = document.getElementById("spacing-val");
 
 // --- State ---
 let sourceImage = null; // HTMLImageElement
@@ -69,11 +69,11 @@ gridSlider.addEventListener("input", () => {
   gridVal.textContent = gridSlider.value;
   render();
 });
-gamutCheck.addEventListener("change", render);
-spacingSlider.addEventListener("input", () => {
-  spacingVal.textContent = parseFloat(spacingSlider.value).toFixed(1);
+cubeSlider.addEventListener("input", () => {
+  cubeVal.textContent = parseFloat(cubeSlider.value).toFixed(1);
   render();
 });
+gamutCheck.addEventListener("change", render);
 brightSlider.addEventListener("input", () => {
   brightVal.textContent = parseFloat(brightSlider.value).toFixed(1);
   render();
@@ -121,6 +121,7 @@ function rgbToHsv(r, g, b) {
 }
 
 // --- Build instances & render ---
+const TOTAL_EXTENT = 48; // fixed world-space extent
 const cameraDir = vec3(0, 0, 1); // camera looks along -Z, so cube front faces +Z
 
 function render() {
@@ -129,8 +130,9 @@ function render() {
   const gridSize = parseInt(gridSlider.value, 10);
   const useGamut = gamutCheck.checked;
   const brightness = parseFloat(brightSlider.value);
-  const spacing = parseFloat(spacingSlider.value);
+  const cubeScale = parseFloat(cubeSlider.value);
   const { data, cols, rows } = samplePixels(sourceImage, gridSize);
+  const spacing = TOTAL_EXTENT / Math.max(cols, rows);
 
   const count = cols * rows;
   const instances = new Float32Array(count * 16);
@@ -155,6 +157,9 @@ function render() {
       }
 
       const rotation = cubeRotationForColor(r, g, b, cameraDir);
+      if (cubeScale !== 1) {
+        for (let k = 0; k < 12; k++) rotation[k] *= cubeScale;
+      }
       // Image row 0 is top → flip Y
       const x = col * spacing;
       const y = (rows - 1 - row) * spacing;

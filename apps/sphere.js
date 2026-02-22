@@ -16,28 +16,14 @@ import {
 import { cubeRotationForColor } from "../lib/color.js";
 import { hsvToRGB, gamutValue } from "../lib/hsv.js";
 
-const RADIUS = 14;
-const RINGS = 24;
-const CUBE_SCALE = 1.3;
+const RADIUS = 18;
 const DEG_PER_SEC = 20;
 
 export function init(renderer) {
-  // Build sphere layout
-  const cubes = [];
-  for (let i = 0; i <= RINGS; i++) {
-    const phi = (i / RINGS) * Math.PI;
-    const sat = i / RINGS;
-    const ringR = Math.sin(phi);
-    const count = Math.max(1, Math.round(2 * RINGS * ringR));
-
-    for (let j = 0; j < count; j++) {
-      const theta = (j / count) * 2 * Math.PI;
-      const x = RADIUS * ringR * Math.cos(theta);
-      const y = RADIUS * Math.cos(phi);
-      const z = RADIUS * ringR * Math.sin(theta);
-      cubes.push({ x, y, z, sat });
-    }
-  }
+  const gridSlider = document.getElementById("grid-size");
+  const gridVal = document.getElementById("grid-val");
+  const cubeSlider = document.getElementById("cube-size");
+  const cubeVal = document.getElementById("cube-val");
 
   const eye = vec3(40, 30, 40);
   const center = vec3(0, 0, 0);
@@ -53,14 +39,46 @@ export function init(renderer) {
   const proj = mat4Ortho(-half, half, -half, half, 1, 200);
   const vp = mat4Multiply(proj, view);
 
-  const n = cubes.length;
-  const instanceData = new Float32Array(n * 16);
+  let cubes, n, instanceData;
+
+  function rebuild() {
+    const rings = parseInt(gridSlider.value, 10);
+
+    gridVal.textContent = rings;
+    cubeVal.textContent = parseFloat(cubeSlider.value).toFixed(1);
+
+    cubes = [];
+    for (let i = 0; i <= rings; i++) {
+      const phi = (i / rings) * Math.PI;
+      const sat = i / rings;
+      const ringR = Math.sin(phi);
+      const count = Math.max(1, Math.round(2 * rings * ringR));
+
+      for (let j = 0; j < count; j++) {
+        const theta = (j / count) * 2 * Math.PI;
+        const x = RADIUS * ringR * Math.cos(theta);
+        const y = RADIUS * Math.cos(phi);
+        const z = RADIUS * ringR * Math.sin(theta);
+        cubes.push({ x, y, z, sat });
+      }
+    }
+
+    n = cubes.length;
+    instanceData = new Float32Array(n * 16);
+  }
+
+  gridSlider.addEventListener("input", rebuild);
+  cubeSlider.addEventListener("input", () => {
+    cubeVal.textContent = parseFloat(cubeSlider.value).toFixed(1);
+  });
+  rebuild();
 
   let frameId;
   function frame(t) {
     const a = ((t / 1000) * DEG_PER_SEC * Math.PI) / 180;
     const cosA = Math.cos(a);
     const sinA = Math.sin(a);
+    const cubeScale = parseFloat(cubeSlider.value);
 
     for (let i = 0; i < n; i++) {
       const { x, y, z, sat } = cubes[i];
@@ -76,7 +94,7 @@ export function init(renderer) {
       const value = gamutValue(hue, sat, 0.5);
       const [r, g, b] = hsvToRGB(hue, sat, value);
       const rotation = cubeRotationForColor(r, g, b, cameraDir);
-      for (let k = 0; k < 12; k++) rotation[k] *= CUBE_SCALE;
+      for (let k = 0; k < 12; k++) rotation[k] *= cubeScale;
 
       const translation = mat4Translation(vec3(rx, y, rz));
       const model = mat4Multiply(translation, rotation);

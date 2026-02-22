@@ -139,6 +139,21 @@
         </div>
       </fieldset>
 
+      <label>
+        Grid size: <span id="grid-val" class="value">10</span>
+        <input type="range" id="grid-size" min="4" max="32" value="10" />
+      </label>
+      <label>
+        Cube size: <span id="cube-val" class="value">1.0</span>
+        <input
+          type="range"
+          id="cube-size"
+          min="0.3"
+          max="10.0"
+          step="0.1"
+          value="1.0"
+        />
+      </label>
       <input type="color" id="bg-color" value="#000000" />
       <button id="snapshot">Snapshot</button>
     </div>
@@ -204,36 +219,51 @@
       setupControls(canvas, renderer);
 
       // --- Grid setup ---
-      const COLS = 10;
-      const ROWS = 10;
-      const SPACING = 1.4;
-      const COUNT = COLS * ROWS;
-      const cx = ((COLS - 1) * SPACING) / 2;
-      const cy = ((ROWS - 1) * SPACING) / 2;
-      const halfExtent = (COLS * SPACING) / 2;
-      const eye = vec3(cx, cy, 50);
-      const center = vec3(cx, cy, 0);
-      const up = vec3(0, 1, 0);
-      const view = mat4LookAt(eye, center, up);
-      const proj = mat4Ortho(
-        -halfExtent,
-        halfExtent,
-        -halfExtent,
-        halfExtent,
-        0.1,
-        100,
-      );
-      const vpMatrix = mat4Multiply(proj, view);
       const cameraDir = vec3(0, 0, 1);
-      const instanceData = new Float32Array(16 * COUNT);
+      const TOTAL_EXTENT = 14;
+      const gridSlider = document.getElementById("grid-size");
+      const gridValEl = document.getElementById("grid-val");
+      const cubeSlider = document.getElementById("cube-size");
+      const cubeValEl = document.getElementById("cube-val");
 
-      // Precompute grid positions
-      const gridPositions = [];
-      for (let row = 0; row < ROWS; row++) {
-        for (let col = 0; col < COLS; col++) {
-          gridPositions.push(vec3(col * SPACING, row * SPACING, 0));
+      let COUNT, vpMatrix, instanceData, gridPositions;
+
+      function rebuildGrid() {
+        const COLS = parseInt(gridSlider.value, 10);
+        const ROWS = COLS;
+        const spacing = TOTAL_EXTENT / COLS;
+
+        gridValEl.textContent = COLS;
+        cubeValEl.textContent = parseFloat(cubeSlider.value).toFixed(1);
+
+        COUNT = COLS * ROWS;
+        const cx = ((COLS - 1) * spacing) / 2;
+        const cy = ((ROWS - 1) * spacing) / 2;
+        const halfExtent = (COLS * spacing) / 2;
+        const eye = vec3(cx, cy, 50);
+        const center = vec3(cx, cy, 0);
+        const up = vec3(0, 1, 0);
+        const view = mat4LookAt(eye, center, up);
+        const proj = mat4Ortho(
+          -halfExtent,
+          halfExtent,
+          -halfExtent,
+          halfExtent,
+          0.1,
+          100,
+        );
+        vpMatrix = mat4Multiply(proj, view);
+        instanceData = new Float32Array(16 * COUNT);
+
+        gridPositions = [];
+        for (let row = 0; row < ROWS; row++) {
+          for (let col = 0; col < COLS; col++) {
+            gridPositions.push(vec3(col * spacing, row * spacing, 0));
+          }
         }
       }
+
+      rebuildGrid();
 
       // --- Sync logic ---
       let updateSource = null;
@@ -309,6 +339,10 @@
 
         // Render cubes
         const rotation = cubeRotationForColor(r, g, b, cameraDir);
+        const cubeScale = parseFloat(cubeSlider.value);
+        if (cubeScale !== 1) {
+          for (let k = 0; k < 12; k++) rotation[k] *= cubeScale;
+        }
         for (let i = 0; i < COUNT; i++) {
           const pos = gridPositions[i];
           const translation = mat4Translation(pos);
@@ -325,6 +359,14 @@
       hSlider.addEventListener("input", onHSVInput);
       sSlider.addEventListener("input", onHSVInput);
       vSlider.addEventListener("input", onHSVInput);
+      gridSlider.addEventListener("input", () => {
+        rebuildGrid();
+        onRGBInput();
+      });
+      cubeSlider.addEventListener("input", () => {
+        cubeValEl.textContent = parseFloat(cubeSlider.value).toFixed(1);
+        onRGBInput();
+      });
       // Initial render
       onRGBInput();
     </script>

@@ -26,27 +26,8 @@
       #drop-zone input {
         display: none;
       }
-      label {
-        font-size: 13px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      label.row {
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
-      }
-      input[type="range"] {
-        width: 100%;
-      }
       button {
         cursor: pointer;
-      }
-      .value {
-        font-variant-numeric: tabular-nums;
-        min-width: 3ch;
-        text-align: right;
       }
       #preview-thumb {
         max-width: 100%;
@@ -67,6 +48,17 @@
         Grid size: <span id="grid-val" class="value">32</span>
         <input type="range" id="grid-size" min="4" max="128" value="32" />
       </label>
+      <label>
+        Cube size: <span id="cube-val" class="value">1.0</span>
+        <input
+          type="range"
+          id="cube-size"
+          min="0.3"
+          max="10.0"
+          step="0.1"
+          value="1.0"
+        />
+      </label>
       <label class="row">
         <input type="checkbox" id="gamut-map" checked />
         Gamut mapping
@@ -83,22 +75,11 @@
         />
       </label>
       <label>
-        Spacing: <span id="spacing-val" class="value">1.2</span>
-        <input
-          type="range"
-          id="spacing"
-          min="1.0"
-          max="2.0"
-          step="0.05"
-          value="1.2"
-        />
-      </label>
-      <label>
         Background:
         <input type="color" id="bg-color" value="#ffffff" />
       </label>
       <button id="snapshot">Snapshot</button>
     </div>
-    <script type="module" src="image-app.js"></script>
+    <script type="module" src="image.js"></script>
   </body>
 </html>
