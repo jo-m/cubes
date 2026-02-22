@@ -1,9 +1,11 @@
-# RGBCMY Cubes
+# RGBCMY Cubes 🔴🟢🔵🩵🩷💛 
 
 ```sh
 python3 -m http.server 8000
 open http://localhost:8000
 ```
+
+![screenshot](screenshot.png)
 
 ### Color-to-rotation mapping
 
