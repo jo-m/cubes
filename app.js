@@ -4,12 +4,14 @@ import { init as initStatic } from "./static.js";
 import { init as initAnimated } from "./animated.js";
 import { init as initBreathing } from "./breathing.js";
 import { init as initPerlin } from "./perlin.js";
+import { init as initSphere } from "./sphere.js";
 
 const visualizations = {
   static: initStatic,
   animated: initAnimated,
   breathing: initBreathing,
   perlin: initPerlin,
+  sphere: initSphere,
 };
 
 const canvas = document.getElementById("canvas");
