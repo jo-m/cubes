@@ -7,8 +7,8 @@
   "scripts": {
     "lint": "eslint apps/*.js lib/*.js",
     "lint:fix": "eslint --fix apps/*.js lib/*.js",
-    "format": "prettier --write apps/*.js lib/*.js apps/*.html index.html",
-    "check": "eslint apps/*.js lib/*.js && prettier --check apps/*.js lib/*.js apps/*.html index.html"
+    "format": "prettier --write apps/*.js lib/*.js apps/*.html lib/*.css index.html",
+    "check": "eslint apps/*.js lib/*.js && prettier --check apps/*.js lib/*.js apps/*.html lib/*.css index.html"
   },
   "keywords": [],
   "author": "",

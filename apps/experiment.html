@@ -3,25 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <title>Cubes — Color Experiment</title>
+    <link rel="stylesheet" href="../lib/app.css" />
     <style>
-      * {
-        box-sizing: border-box;
-      }
       body {
-        margin: 0;
-        background: #000;
-        color: #ccc;
-        font-family: monospace;
-        display: flex;
-        justify-content: center;
         align-items: flex-start;
-        min-height: 100vh;
         padding: 24px;
         gap: 24px;
       }
+      canvas {
+        width: 400px;
+        height: 400px;
+      }
       #controls {
-        display: flex;
-        flex-direction: column;
         gap: 12px;
         width: 280px;
         flex-shrink: 0;
@@ -73,19 +66,6 @@
         width: 60px;
         height: 60px;
         border: 1px solid #444;
-      }
-      #projection-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      #projection-row label {
-        cursor: pointer;
-      }
-      canvas {
-        display: block;
-        width: 400px;
-        height: 400px;
       }
     </style>
   </head>
@@ -159,11 +139,6 @@
         </div>
       </fieldset>
 
-      <div id="projection-row">
-        <input type="checkbox" id="use-projection" />
-        <label for="use-projection">Use gamut projection for cube</label>
-      </div>
-
       <input type="color" id="bg-color" value="#000000" />
       <button id="snapshot">Snapshot</button>
     </div>
@@ -218,7 +193,6 @@
       const vRangeEl = document.getElementById("v-range");
       const swatchInput = document.getElementById("swatch-input");
       const swatchProjected = document.getElementById("swatch-projected");
-      const useProjection = document.getElementById("use-projection");
 
       // --- Renderer setup ---
       const canvas = document.getElementById("canvas");
@@ -334,11 +308,7 @@
           "rgb(" + to8(pr) + "," + to8(pg) + "," + to8(pb) + ")";
 
         // Render cubes
-        const useProj = useProjection.checked;
-        const cr = useProj ? pr : r;
-        const cg = useProj ? pg : g;
-        const cb = useProj ? pb : b;
-        const rotation = cubeRotationForColor(cr, cg, cb, cameraDir);
+        const rotation = cubeRotationForColor(r, g, b, cameraDir);
         for (let i = 0; i < COUNT; i++) {
           const pos = gridPositions[i];
           const translation = mat4Translation(pos);
@@ -355,13 +325,6 @@
       hSlider.addEventListener("input", onHSVInput);
       sSlider.addEventListener("input", onHSVInput);
       vSlider.addEventListener("input", onHSVInput);
-      useProjection.addEventListener("change", () => {
-        const r = rSlider.value / 255;
-        const g = gSlider.value / 255;
-        const b = bSlider.value / 255;
-        updateDisplay(r, g, b);
-      });
-
       // Initial render
       onRGBInput();
     </script>

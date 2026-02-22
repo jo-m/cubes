@@ -3,29 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <title>Cubes — Image</title>
+    <link rel="stylesheet" href="../lib/app.css" />
     <style>
-      body {
-        margin: 0;
-        background: #000;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        font-family: system-ui, sans-serif;
-        color: #ccc;
-      }
-      canvas {
-        display: block;
-        width: 758px;
-        height: 758px;
-      }
       #controls {
         margin-left: 16px;
-        display: flex;
-        flex-direction: column;
         gap: 12px;
-        align-self: flex-start;
-        margin-top: 12px;
         width: 220px;
       }
       #drop-zone {
@@ -58,16 +40,7 @@
       input[type="range"] {
         width: 100%;
       }
-      input[type="color"] {
-        width: 100%;
-        height: 32px;
-        border: none;
-        padding: 0;
-        cursor: pointer;
-      }
       button {
-        padding: 6px 12px;
-        font-size: 14px;
         cursor: pointer;
       }
       .value {
@@ -83,7 +56,7 @@
     </style>
   </head>
   <body>
-    <canvas id="canvas" width="758" height="758"></canvas>
+    <canvas id="canvas"></canvas>
     <div id="controls">
       <div id="drop-zone">
         Drop image here or click to upload

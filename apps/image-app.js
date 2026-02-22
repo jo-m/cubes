@@ -1,6 +1,6 @@
 import { createCubeGeometry } from "../lib/cube.js";
 import { createRenderer } from "../lib/renderer.js";
-import { setupControls } from "../lib/controls.js";
+import { setupControls, CANVAS_SIZE } from "../lib/controls.js";
 import { cubeRotationForColor } from "../lib/color.js";
 import { hsvToRGB, gamutValue } from "../lib/hsv.js";
 import {
@@ -14,8 +14,8 @@ import {
 // --- Canvas & renderer setup ---
 const canvas = document.getElementById("canvas");
 const dpr = window.devicePixelRatio || 1;
-canvas.width = 758 * dpr;
-canvas.height = 758 * dpr;
+canvas.width = CANVAS_SIZE * dpr;
+canvas.height = CANVAS_SIZE * dpr;
 const geometry = createCubeGeometry();
 const renderer = createRenderer(canvas, geometry);
 
@@ -30,7 +30,6 @@ const brightSlider = document.getElementById("brightness");
 const brightVal = document.getElementById("bright-val");
 const spacingSlider = document.getElementById("spacing");
 const spacingVal = document.getElementById("spacing-val");
-const bgColor = document.getElementById("bg-color");
 
 // --- State ---
 let sourceImage = null; // HTMLImageElement
@@ -80,7 +79,6 @@ brightSlider.addEventListener("input", () => {
   render();
 });
 setupControls(canvas, renderer);
-bgColor.addEventListener("input", render);
 
 // --- Pixel sampling ---
 const sampleCanvas = document.createElement("canvas");
