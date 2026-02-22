@@ -5,9 +5,9 @@ import {
   mat4Translation,
   mat4LookAt,
   mat4Ortho,
-} from "./math.js";
-import { cubeRotationForColor, projectToGamut } from "./color.js";
-import { hsvToRGB } from "./hsv.js";
+} from "../lib/math.js";
+import { cubeRotationForColor, projectToGamut } from "../lib/color.js";
+import { hsvToRGB } from "../lib/hsv.js";
 
 // --- Perlin noise (classic gradient, 3D) ---
 

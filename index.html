@@ -4,54 +4,55 @@
     <meta charset="utf-8" />
     <title>Cubes</title>
     <style>
+      * {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
         background: #000;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-      }
-      canvas {
-        display: block;
-        width: 758px;
-        height: 758px;
-      }
-      #controls {
-        margin-left: 12px;
+        color: #ccc;
+        font-family: monospace;
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        align-self: flex-start;
-        margin-top: 12px;
+        height: 100vh;
       }
-      #controls select,
-      #controls button {
+      #bar {
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+      #bar select {
         padding: 4px 8px;
         font-size: 14px;
       }
-      #controls input[type="color"] {
-        width: 100%;
-        height: 32px;
+      iframe {
+        flex: 1;
         border: none;
-        padding: 0;
-        cursor: pointer;
+        width: 100%;
       }
     </style>
   </head>
   <body>
-    <canvas id="canvas" width="758" height="758"></canvas>
-    <div id="controls">
-      <select id="viz-select">
-        <option value="static">Static</option>
-        <option value="animated">Animated</option>
-        <option value="breathing">Breathing</option>
-        <option value="perlin">Perlin Noise</option>
-        <option value="sphere">Sphere</option>
+    <div id="bar">
+      <select id="app-select">
+        <option value="apps/sphere.html">Sphere</option>
+        <option value="apps/animated.html">HSV Wheel (Rotating)</option>
+        <option value="apps/static.html">HSV Wheel (Static)</option>
+        <option value="apps/breathing.html">HSV Wheel (Breathing)</option>
+        <option value="apps/perlin.html">Perlin Noise</option>
+        <option value="apps/experiment.html">Color Experiment</option>
+        <option value="apps/image.html">Convert Images</option>
       </select>
-      <input type="color" id="bg-color" value="#ffffff" />
-      <button id="snapshot">Snapshot</button>
     </div>
-    <script type="module" src="app.js"></script>
+    <iframe id="app-frame" src="apps/sphere.html"></iframe>
+    <script>
+      const select = document.getElementById("app-select");
+      const frame = document.getElementById("app-frame");
+      select.addEventListener("change", () => {
+        frame.src = select.value;
+      });
+    </script>
   </body>
 </html>

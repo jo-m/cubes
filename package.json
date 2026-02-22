@@ -5,10 +5,10 @@
   "main": "animated.js",
   "type": "module",
   "scripts": {
-    "lint": "eslint *.js",
-    "lint:fix": "eslint --fix *.js",
-    "format": "prettier --write *.js *.html",
-    "check": "eslint *.js && prettier --check *.js *.html"
+    "lint": "eslint apps/*.js lib/*.js",
+    "lint:fix": "eslint --fix apps/*.js lib/*.js",
+    "format": "prettier --write apps/*.js lib/*.js apps/*.html index.html",
+    "check": "eslint apps/*.js lib/*.js && prettier --check apps/*.js lib/*.js apps/*.html index.html"
   },
   "keywords": [],
   "author": "",

@@ -12,9 +12,9 @@ import {
   mat4Translation,
   mat4LookAt,
   mat4Ortho,
-} from "./math.js";
-import { cubeRotationForColor } from "./color.js";
-import { hsvToRGB, gamutValue } from "./hsv.js";
+} from "../lib/math.js";
+import { cubeRotationForColor } from "../lib/color.js";
+import { hsvToRGB, gamutValue } from "../lib/hsv.js";
 
 const RADIUS = 14;
 const RINGS = 24;

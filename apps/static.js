@@ -1,6 +1,6 @@
 // Static HSV color wheel — single-frame render.
-import { vec3 } from "./math.js";
-import { buildGrid, buildVP, fillInstanceData } from "./hsv.js";
+import { vec3 } from "../lib/math.js";
+import { buildGrid, buildVP, fillInstanceData } from "../lib/hsv.js";
 
 const COLS = 32,
   ROWS = 32,

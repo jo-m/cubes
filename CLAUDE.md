@@ -46,16 +46,26 @@ npm run format     # fix formatting
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Canvas (1024x1024), visualization selector, module script entry |
-| `app.js` | Entry point: creates renderer, wires selector to visualizations |
-| `static.js` | Static HSV wheel visualization (single-frame) |
-| `animated.js` | Animated HSV wheel (hue rotates over time) |
-| `breathing.js` | Breathing HSV wheel (hue rotates + value pulses) |
-| `hsv.js` | Shared HSV wheel logic: grid layout, camera, instance data building |
-| `math.js` | `Vec3` ({x,y,z} objects) + `Mat4` (Float32Array(16), column-major) |
-| `color.js` | Color-to-rotation: gamut projection, view direction, Rodrigues rotation |
-| `cube.js` | Cube geometry: 24 vertices (4/face), 36 tri indices, 24 edge indices |
-| `renderer.js` | WebGL2 context, shaders, VAOs, instanced 2-pass draw |
+| `index.html` | Select box + iframe loader for all apps |
+| `apps/sphere.html` | Standalone sphere visualization page |
+| `apps/animated.html` | Standalone animated HSV wheel page |
+| `apps/static.html` | Standalone static HSV wheel page |
+| `apps/breathing.html` | Standalone breathing HSV wheel page |
+| `apps/perlin.html` | Standalone Perlin noise page |
+| `apps/experiment.html` | Single-cube color experiment with RGB/HSV sliders |
+| `apps/image.html` | Image-to-cubes converter |
+| `apps/image-app.js` | Image entry point: upload, sample, render as cube grid |
+| `apps/static.js` | Static HSV wheel visualization (single-frame) |
+| `apps/animated.js` | Animated HSV wheel (hue rotates over time) |
+| `apps/breathing.js` | Breathing HSV wheel (hue rotates + value pulses) |
+| `apps/perlin.js` | Perlin noise visualization (smooth flowing colors) |
+| `apps/sphere.js` | Sphere of cubes visualization (rotating HSV sphere) |
+| `lib/controls.js` | Shared bg-color + snapshot wiring (`initApp`, `setupControls`) |
+| `lib/math.js` | `Vec3` ({x,y,z} objects) + `Mat4` (Float32Array(16), column-major) |
+| `lib/color.js` | Color-to-rotation: gamut projection, view direction, Rodrigues rotation |
+| `lib/cube.js` | Cube geometry: 24 vertices (4/face), 36 tri indices, 24 edge indices |
+| `lib/renderer.js` | WebGL2 context, shaders, VAOs, instanced 2-pass draw |
+| `lib/hsv.js` | Shared HSV wheel logic: grid layout, camera, instance data building |
 
 ## Cube Face Colors
 

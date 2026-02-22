@@ -1,14 +1,15 @@
-import { createCubeGeometry } from "./cube.js";
-import { createRenderer } from "./renderer.js";
-import { cubeRotationForColor } from "./color.js";
-import { hsvToRGB, gamutValue } from "./hsv.js";
+import { createCubeGeometry } from "../lib/cube.js";
+import { createRenderer } from "../lib/renderer.js";
+import { setupControls } from "../lib/controls.js";
+import { cubeRotationForColor } from "../lib/color.js";
+import { hsvToRGB, gamutValue } from "../lib/hsv.js";
 import {
   vec3,
   mat4Multiply,
   mat4Translation,
   mat4LookAt,
   mat4Ortho,
-} from "./math.js";
+} from "../lib/math.js";
 
 // --- Canvas & renderer setup ---
 const canvas = document.getElementById("canvas");
@@ -30,7 +31,6 @@ const brightVal = document.getElementById("bright-val");
 const spacingSlider = document.getElementById("spacing");
 const spacingVal = document.getElementById("spacing-val");
 const bgColor = document.getElementById("bg-color");
-const downloadBtn = document.getElementById("download");
 
 // --- State ---
 let sourceImage = null; // HTMLImageElement
@@ -79,22 +79,8 @@ brightSlider.addEventListener("input", () => {
   brightVal.textContent = parseFloat(brightSlider.value).toFixed(1);
   render();
 });
-bgColor.addEventListener("input", () => {
-  const hex = bgColor.value;
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  renderer.setClearColor(r, g, b);
-  render();
-});
-
-// --- Download ---
-downloadBtn.addEventListener("click", () => {
-  const a = document.createElement("a");
-  a.download = "cubes-image.png";
-  a.href = canvas.toDataURL("image/png");
-  a.click();
-});
+setupControls(canvas, renderer);
+bgColor.addEventListener("input", render);
 
 // --- Pixel sampling ---
 const sampleCanvas = document.createElement("canvas");

@@ -163,22 +163,26 @@
         <input type="checkbox" id="use-projection" />
         <label for="use-projection">Use gamut projection for cube</label>
       </div>
+
+      <input type="color" id="bg-color" value="#000000" />
+      <button id="snapshot">Snapshot</button>
     </div>
 
     <canvas id="canvas" width="400" height="400"></canvas>
 
     <script type="module">
-      import { createCubeGeometry } from "./cube.js";
-      import { createRenderer } from "./renderer.js";
-      import { cubeRotationForColor, projectToGamut } from "./color.js";
-      import { hsvToRGB, gamutValue } from "./hsv.js";
+      import { createCubeGeometry } from "../lib/cube.js";
+      import { createRenderer } from "../lib/renderer.js";
+      import { setupControls } from "../lib/controls.js";
+      import { cubeRotationForColor, projectToGamut } from "../lib/color.js";
+      import { hsvToRGB, gamutValue } from "../lib/hsv.js";
       import {
         vec3,
         mat4LookAt,
         mat4Ortho,
         mat4Multiply,
         mat4Translation,
-      } from "./math.js";
+      } from "../lib/math.js";
 
       // --- RGB to HSV (not in codebase) ---
       function rgbToHSV(r, g, b) {
@@ -223,7 +227,7 @@
       canvas.height = 400 * dpr;
       const geometry = createCubeGeometry();
       const renderer = createRenderer(canvas, geometry);
-      renderer.setClearColor(0, 0, 0);
+      setupControls(canvas, renderer);
 
       // --- Grid setup ---
       const COLS = 10;
